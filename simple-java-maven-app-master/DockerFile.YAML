@@ -1,0 +1,27 @@
+
+
+# ---------- Stage 1 : Build ----------
+FROM maven:latest
+
+WORKDIR /build
+
+COPY pom.xml .
+RUN mvn dependency
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+# ---------- Stage 2 : Runtime ----------
+FROM eclipse-temurin:17-jre
+
+LABEL maintainer="DevOps Build"
+LABEL project="simple-java-maven-app"
+
+WORKDIR /app
+
+COPY --from=builder /build/target/*.jar app.jar
+
+EXPOSE 8080
+
+# Default command
+CMD ["java","-jar","app.jar"]
